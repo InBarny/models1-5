@@ -1,6 +1,10 @@
-{% load static %}
+{% load static l10n %}
 {% for product in products %}
-    <div class="product {% if product.available <= 3 %}low-stock{% endif %}">
+    <div class="product {% if product.available <= 3 %}low-stock{% endif %}" 
+         data-category="{{ product.subcategory.category_id }}" 
+         data-price="{{ product.price|unlocalize }}" 
+         data-search="{{ product.name }} {{ product.description }}">
+        
         <img src="{% static product.picture %}" alt="{{ product.name }}">
         
         <div class="product-info">
@@ -17,11 +21,16 @@
 
         <div class="prices">
             {% if not product.sold_last_month %}
-                <div class="old-price">{{ product.base_price|floatformat:"0" }} ₽</div>
+                <div class="old-price">{{ product.base_price|floatformat:"2" }} ₽</div>
                 <div class="discount">Скидка 25 %</div>
             {% endif %}
-            <div class="price">{{ product.price|floatformat:"0" }} ₽</div>
-            <button class="btn-add">В корзину</button>
+            <div class="price">{{ product.price|floatformat:"2" }} ₽</div>
+            
+            {% if account %}
+                <a class="btn-add card-link" href="{% url 'product' product.pk %}" aria-label="Открыть {{ product.name }}">
+                    Добавить
+                </a>
+            {% endif %}
         </div>
     </div>
 {% empty %}

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Тропа{% endblock %}</title>
     <link rel="icon" href="{% static 'app.ico' %}">
+    <script src="{% static 'js/htmx.min.js' %}"></script>
     <style>
         * {
             font-family: Arial, sans-serif;
@@ -16,7 +17,6 @@
             background-color: #FFFFFF;
             color: #1D3028;
         }
-        
         .header {
             display: flex;
             justify-content: space-between;
@@ -24,6 +24,8 @@
             background-color: #E5F1EA;
             padding: 15px 20px;
             border-bottom: 1px solid #D4DFD7;
+            flex-wrap: wrap;
+            gap: 12px;
         }
         .header a {
             text-decoration: none;
@@ -36,50 +38,80 @@
             vertical-align: middle;
             margin-right: 10px;
         }
-
+        .header nav, .filters {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .header strong {
+            display: block;
+            text-align: right;
+            flex-basis: 100%;
+        }
+        .header nav {
+            justify-content: flex-end;
+        }
         .content-wrapper {
             padding: 20px;
             max-width: 900px;
         }
-
         .page-title {
             margin-top: 0;
             margin-bottom: 20px;
             font-size: 24px;
         }
-
+        .filters, .notice {
+            padding: 12px;
+            margin: 12px 0;
+            background: #E5F1EA;
+        }
+        label {
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        button, input, select {
+            font: inherit;
+            padding: 6px;
+        }
+        button {
+            cursor: pointer;
+        }
         .product {
+            position: relative;
             display: flex;
             align-items: flex-start;
             border: 1px solid #D4DFD7;
             margin-bottom: 15px;
             padding: 15px;
             background-color: #FFFFFF;
-            border-radius: 4px; 
+            border-radius: 4px;
         }
-
+        .product:focus-within {
+            outline: 2px solid #24684D;
+        }
         .product img {
             width: 180px;
             height: auto;
             margin-right: 20px;
             border: 1px solid #E5F1EA;
+            object-fit: contain;
+            max-height: 155px;
         }
-
         .product-info {
             flex-grow: 1;
         }
-
         .product-title {
             font-size: 18px;
             margin-bottom: 10px;
             font-weight: bold;
         }
-
         .product-details p {
             margin: 4px 0;
             font-size: 14px;
         }
-
         .prices {
             text-align: right;
             min-width: 150px;
@@ -87,26 +119,22 @@
             flex-direction: column;
             justify-content: center;
         }
-
         .old-price {
             text-decoration: line-through;
             color: #888;
             font-size: 14px;
         }
-
         .discount {
             color: #d32f2f;
             font-size: 12px;
             margin-bottom: 5px;
         }
-
         .price {
             font-size: 22px;
             color: #24684D;
             font-weight: bold;
             margin-bottom: 10px;
         }
-
         .btn-add {
             background-color: #24684D;
             color: white;
@@ -114,11 +142,66 @@
             padding: 8px 12px;
             cursor: pointer;
             font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
         }
-
         .low-stock {
             background-color: #FFC5AD;
             border-color: #FFC5AD;
+        }
+        .card-link {
+            text-decoration: none;
+        }
+        .card-link::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+        }
+        .details-image {
+            width: 220px;
+            max-width: 100%;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 12px 0;
+        }
+        td, th {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #D4DFD7;
+        }
+        .actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 14px 0;
+        }
+        .scroll {
+            overflow-x: auto;
+        }
+        input[type=number] {
+            width: 6em;
+        }
+        @media (max-width: 650px) {
+            .product {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .product img {
+                width: 110px;
+            }
+            .prices {
+                text-align: left;
+                min-width: 0;
+            }
+            .header nav {
+                justify-content: flex-start;
+            }
+            .header strong {
+                text-align: left;
+            }
         }
     </style>
 </head>
@@ -129,12 +212,41 @@
             <a href="{% url 'main' %}">Тропа</a>
         </div>
         <div>
-            <a href="#">Корзина</a>
+            <nav>
+                {% if account %}
+                    <strong>{{ account.last_name }} {{ account.first_name }} {{ account.middle_name }}</strong>
+                    {% if staff %}
+                        <a href="{% url 'orders' %}">Заказы</a>
+                    {% endif %}
+                    <a href="{% url 'basket' %}">Корзина</a>
+                    <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit">Выйти</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Войти</a>
+                {% endif %}
+            </nav>
         </div>
     </div>
 
     <div class="content-wrapper">
+        {% for message in messages %}
+            <p class="notice" role="alert">
+                {% if message.tags == 'error' %}Ошибка{% else %}Информация{% endif %}: {{ message }}
+            </p>
+        {% endfor %}
+        
         {% block content %}{% endblock %}
     </div>
+
+    <script>
+        document.addEventListener("submit", function(e) {
+            const confirmText = e.submitter?.dataset.confirm || e.target.dataset.confirm;
+            if (confirmText && !confirm(confirmText)) {
+                e.preventDefault();
+            }
+        });
+    </script>
 </body>
 </html>

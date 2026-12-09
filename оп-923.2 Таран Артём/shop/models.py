@@ -15,7 +15,8 @@ class Category(models.Model):
     class Meta:
         managed = False
         db_table = 'category'
-
+    def __str__(self):
+        return self.name
 
 class Variant(models.Model):
     id = models.IntegerField(primary_key=True)
@@ -32,7 +33,8 @@ class Role(models.Model):
     class Meta:
         managed = False
         db_table = 'role'
-
+    def __str__(self):
+        return self.name
 
 class Manufacturer(models.Model):
     id = models.IntegerField(primary_key=True)
@@ -42,7 +44,8 @@ class Manufacturer(models.Model):
         managed = False
         db_table = 'manufacturer'
 
-
+    def __str__(self):
+        return self.name
 
 
 class User(models.Model):
@@ -57,7 +60,8 @@ class User(models.Model):
         managed = False
         db_table = 'user'
 
-
+    def __str__(self):
+        return f"{self.last_name} {self.first_name}"
 
 class Subcategory(models.Model):
     id = models.IntegerField(primary_key=True)
@@ -68,7 +72,8 @@ class Subcategory(models.Model):
         managed = False
         db_table = 'subcategory'
 
-
+    def __str__(self):
+        return self.name
 
 
 
@@ -86,7 +91,8 @@ class Product(models.Model):
     class Meta:
         managed = False
         db_table = 'product'
-
+    def __str__(self):
+        return self.name
 class StockItem(models.Model):
     id = models.IntegerField(primary_key=True)
     product= models.ForeignKey(Product, models.DO_NOTHING, db_column='product_id', related_name='stock_items', blank=True, null=True)
@@ -96,7 +102,6 @@ class StockItem(models.Model):
     class Meta:
         managed = False
         db_table = 'stock_item'
-
 
 class Order(models.Model):
     id = models.IntegerField(primary_key=True)
@@ -108,7 +113,6 @@ class Order(models.Model):
         managed = False
         db_table = 'order'
 
-
 class OrderItem(models.Model):
     id = models.IntegerField(primary_key=True)
     order = models.ForeignKey(Order, models.DO_NOTHING, db_column='order_id', blank=True, null=True)
@@ -119,7 +123,6 @@ class OrderItem(models.Model):
     class Meta:
         managed = False
         db_table = 'order_item'
-
 
 
 

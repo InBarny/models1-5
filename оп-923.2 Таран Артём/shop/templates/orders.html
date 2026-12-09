@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Заказы | Тропа{% endblock %}
+
+{% block content %}
+    <a href="{% url 'main' %}">Назад в каталог</a>
+    <h1>Заказы</h1>
+    <a class="btn-add" href="{% url 'main' %}">Оформить заказ</a>
+    
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Номер</th>
+                    <th>Дата</th>
+                    <th>Клиент</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in orders %}
+                    <tr>
+                        <td><a href="{% url 'order' item.pk %}">{{ item.order_number }}</a></td>
+                        <td>{{ item.order_date|date:"d.m.Y" }}</td>
+                        <td>{{ item.user.last_name }} {{ item.user.first_name }} {{ item.user.middle_name }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3">Заказов пока нет.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

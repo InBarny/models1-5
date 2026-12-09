@@ -3,7 +3,34 @@
 {% block title %}Каталог{% endblock %}
 
 {% block content %}
-    <h2 class="page-title">Каталог снаряжения (Моделей: {{ products|length }})</h2>
+    <h2 class="page-title">Каталог снаряжения (Моделей: <span id="count">{{ products|length }}</span>)</h2>
+    
+    {% if account %}
+    <div class="filters">
+        <label>
+            Поиск 
+            <input type="search" id="search" name="search" placeholder="Название или описание" 
+                   hx-get="{% url 'main' %}" hx-target="#product-list" hx-trigger="keyup changed delay:300ms" hx-include=".filters">
+        </label>
+        <label>
+            Категория 
+            <select id="category" name="category" hx-get="{% url 'main' %}" hx-target="#product-list" hx-trigger="change" hx-include=".filters">
+                <option value="">Все категории</option>
+                {% for c in categories %}
+                    <option value="{{ c.pk }}">{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Цена 
+            <select id="sort" name="sort" hx-get="{% url 'main' %}" hx-target="#product-list" hx-trigger="change" hx-include=".filters">
+                <option value="">По артикулу</option>
+                <option value="asc">По возрастанию</option>
+                <option value="desc">По убыванию</option>
+            </select>
+        </label>
+    </div>
+    {% endif %}
     
     <div id="product-list">
         {% include "catalog.html" %}

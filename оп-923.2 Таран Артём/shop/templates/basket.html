@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Корзина | Тропа{% endblock %}
+
+{% block content %}
+    <a href="{% url 'main' %}">Продолжить выбор в каталоге</a>
+    <h1>Корзина</h1>
+    
+    {% for stock, product, quantity, price, subtotal in rows %}
+        <section>
+            <h2>{{ product.name }} · {{ stock.variant.name }}</h2>
+            <p>{{ price|floatformat:2 }} ₽ × {{ quantity }} = {{ subtotal|floatformat:2 }} ₽</p>
+            
+            <form class="actions" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="stock" value="{{ stock.pk }}">
+                <label>
+                    Количество 
+                    <input type="number" name="quantity" min="1" max="{{ stock.available }}" value="{{ quantity }}" required>
+                </label>
+                <button name="action" value="change">Изменить</button>
+                <button name="action" value="remove" formnovalidate>Убрать</button>
+            </form>
+        </section>
+    {% empty %}
+        <p>Корзина пуста.</p>
+    {% endfor %}
+    
+    {% if rows %}
+        <h2>Итого {{ total|floatformat:2 }} ₽</h2>
+        <form method="post" class="actions">
+            {% csrf_token %}
+            {% if staff %}
+                <label>
+                    Клиент 
+                    <select name="buyer">
+                        <option value="">На своё имя</option>
+                        {% for buyer in buyers %}
+                            <option value="{{ buyer.pk }}">{{ buyer.last_name }} {{ buyer.first_name }} {{ buyer.middle_name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            {% endif %}
+            <button class="btn-add" name="action" value="confirm" data-confirm="Оформить заказ и списать товары со склада?">Подтвердить заказ</button>
+            <button name="action" value="cancel" data-confirm="Очистить корзину и отказаться от заказа?">Отказаться от заказа</button>
+        </form>
+    {% endif %}
+{% endblock %}

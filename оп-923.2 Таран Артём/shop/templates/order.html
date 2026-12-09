@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Заказ № {{ order.order_number }} | Тропа{% endblock %}
+
+{% block content %}
+    <a href="{% url 'orders' %}">Назад к заказам</a>
+    <h1>Заказ № {{ order.order_number }}</h1>
+    <p>Клиент: {{ order.user.last_name }} {{ order.user.first_name }} {{ order.user.middle_name }}</p>
+    <p>Дата: {{ order.order_date|date:"d.m.Y" }}</p>
+    
+    {% if admin_role %}
+        <form method="post" action="{% url 'order_date' order.pk %}">
+            {% csrf_token %}
+            <label>
+                Новая дата 
+                <input type="date" name="date" value="{{ order.order_date|date:'Y-m-d' }}" required>
+            </label>
+            <button>Сохранить дату</button>
+        </form>
+    {% endif %}
+    
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Модель и производитель</th>
+                    <th>Исполнение</th>
+                    <th>Количество</th>
+                    <th>Цена за шт.</th>
+                    {% if admin_role %}<th>Действие</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in lines %}
+                    <tr>
+                        <td>{{ line.stock_item.product.name }} · {{ line.stock_item.product.manufacturer.name }}</td>
+                        <td>{{ line.stock_item.variant.name }}</td>
+                        <td>{{ line.quantity }}</td>
+                        <td>{{ line.price_per_unit|floatformat:2 }} ₽</td>
+                        {% if admin_role %}
+                            <td>
+                                <form method="post" action="{% url 'remove_line' order.pk line.pk %}" data-confirm="Удалить позицию и вернуть её остаток на склад?" style="margin: 0;">
+                                    {% csrf_token %}
+                                    <button>Удалить позицию</button>
+                                </form>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">В заказе нет позиций.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <h2>Итого {{ total|floatformat:2 }} ₽</h2>
+    <form method="post" action="{% url 'remove_order' order.pk %}" data-confirm="Удалить весь заказ и вернуть его товары на склад?">
+        {% csrf_token %}
+        <button>Удалить заказ</button>
+    </form>
+{% endblock %}

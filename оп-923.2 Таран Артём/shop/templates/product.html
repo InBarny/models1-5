@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} | Тропа{% endblock %}
+
+{% block content %}
+    <a href="{% url 'main' %}">Назад в каталог</a>
+    <h1>{{ product.name }}</h1>
+    
+    <img class="details-image" src="{% static product.picture %}" alt="{{ product.name }}">
+    
+    <p>{{ product.manufacturer.name }} · {{ product.subcategory.category.name }} · {{ product.subcategory.name }}</p>
+    <p>{{ product.description }}</p>
+    <p>Материал: {{ product.material }}</p>
+    <p>
+        {% if not product.sold_last_month %}
+            <s>{{ product.base_price|floatformat:2 }} ₽</s> Скидка 25 %. 
+        {% endif %}
+        <b>{{ product.price|floatformat:2 }} ₽</b>
+    </p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <label>
+            Обьём
+            <select name="stock" required>
+                <option value="">Выберите обьём</option>
+                {% for stock in variants %}
+                    <option value="{{ stock.pk }}" {% if stock.available < 1 %}disabled{% endif %}>
+                        {{ stock.variant.name }} ({{ stock.available }} шт.)
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Количество 
+            <input type="number" name="quantity" min="1" value="1" required>
+        </label>
+        <button class="btn-add" style="margin-top: 10px;">Добавить в корзину</button>
+    </form>
+{% endblock %}
