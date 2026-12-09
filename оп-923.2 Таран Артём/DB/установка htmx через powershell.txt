@@ -1,0 +1,1 @@
+curl.exe -L https://unpkg.com/htmx.org/dist/htmx.min.js -o static/js/htmx.min.js

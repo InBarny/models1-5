@@ -1,0 +1,29 @@
+{% load static %}
+{% for product in products %}
+    <div class="product {% if product.available <= 3 %}low-stock{% endif %}">
+        <img src="{% static product.picture %}" alt="{{ product.name }}">
+        
+        <div class="product-info">
+            <div class="product-title">
+                {{ product.manufacturer.name }} | {{ product.name }}
+            </div>
+            
+            <div class="product-details">
+                <p>Категория: {{ product.subcategory.category.name }}</p>
+                <p>Наличие: <strong>{% if product.available > 5 %}много{% else %}мало{% endif %}</strong> ({{ product.available }} шт.)</p>
+                <p>Материал: {{ product.material }}</p>
+            </div>
+        </div>
+
+        <div class="prices">
+            {% if not product.sold_last_month %}
+                <div class="old-price">{{ product.base_price|floatformat:"0" }} ₽</div>
+                <div class="discount">Скидка 25 %</div>
+            {% endif %}
+            <div class="price">{{ product.price|floatformat:"0" }} ₽</div>
+            <button class="btn-add">В корзину</button>
+        </div>
+    </div>
+{% empty %}
+    <p>В каталоге пока нет товаров.</p>
+{% endfor %}

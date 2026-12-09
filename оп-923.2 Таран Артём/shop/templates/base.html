@@ -1,0 +1,140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Тропа{% endblock %}</title>
+    <link rel="icon" href="{% static 'app.ico' %}">
+    <style>
+        * {
+            font-family: Arial, sans-serif;
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            background-color: #FFFFFF;
+            color: #1D3028;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #E5F1EA;
+            padding: 15px 20px;
+            border-bottom: 1px solid #D4DFD7;
+        }
+        .header a {
+            text-decoration: none;
+            color: #24684D;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .header img {
+            width: 100px;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        .content-wrapper {
+            padding: 20px;
+            max-width: 900px;
+        }
+
+        .page-title {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .product {
+            display: flex;
+            align-items: flex-start;
+            border: 1px solid #D4DFD7;
+            margin-bottom: 15px;
+            padding: 15px;
+            background-color: #FFFFFF;
+            border-radius: 4px; 
+        }
+
+        .product img {
+            width: 180px;
+            height: auto;
+            margin-right: 20px;
+            border: 1px solid #E5F1EA;
+        }
+
+        .product-info {
+            flex-grow: 1;
+        }
+
+        .product-title {
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .product-details p {
+            margin: 4px 0;
+            font-size: 14px;
+        }
+
+        .prices {
+            text-align: right;
+            min-width: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .discount {
+            color: #d32f2f;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .price {
+            font-size: 22px;
+            color: #24684D;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .btn-add {
+            background-color: #24684D;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .low-stock {
+            background-color: #FFC5AD;
+            border-color: #FFC5AD;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <img src="{% static 'logo.png' %}" alt="Тропа">
+            <a href="{% url 'main' %}">Тропа</a>
+        </div>
+        <div>
+            <a href="#">Корзина</a>
+        </div>
+    </div>
+
+    <div class="content-wrapper">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>
